@@ -1,0 +1,28 @@
+@EndUserText.label : 'Equipment Table'
+@AbapCatalog.enhancement.category : #NOT_EXTENSIBLE
+@AbapCatalog.tableCategory : #TRANSPARENT
+@AbapCatalog.deliveryClass : #A
+@AbapCatalog.dataMaintenance : #RESTRICTED
+define table zdb_equipment {
+
+  key client            : abap.clnt not null;
+  key equip_id          : /dmo/carrier_id not null;
+  equip_name            : /dmo/carrier_name;
+  equip_categ           : zequip_category;
+  manufacturer          : zmanufacturer_name;
+  model_no              : int4;
+  serial_no             : int4;
+  install_date          : /dmo/flight_date not null;
+  plant                 : yman_plant;
+  location              : land1;
+  @Semantics.amount.currencyCode : '/dmo/flight.currency_code'
+  acquisition_cost      : /dmo/flight_price;
+  currency              : /dmo/currency_code;
+  operational_status    : zequip_category;
+  local_created_by      : abp_creation_user;
+  local_created_at      : abp_creation_tstmpl;
+  local_last_changed_by : abp_locinst_lastchange_user;
+  local_last_changed_at : abp_locinst_lastchange_tstmpl;
+  last_changed_at       : abp_lastchange_tstmpl;
+
+}
