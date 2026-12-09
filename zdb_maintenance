@@ -1,0 +1,20 @@
+@EndUserText.label : 'Maintenance Table'
+@AbapCatalog.enhancement.category : #NOT_EXTENSIBLE
+@AbapCatalog.tableCategory : #TRANSPARENT
+@AbapCatalog.deliveryClass : #A
+@AbapCatalog.dataMaintenance : #RESTRICTED
+define table zdb_maintenance {
+
+  key client      : abap.clnt not null;
+  key requestid   : /dmo/carrier_id not null;
+  key equipmentid : /dmo/carrier_id not null;
+  requestdate     : /dmo/flight_date not null;
+  reportedby      : name2;
+  problemtitle    : ztitle;
+  problemdesc     : zdescription;
+  priority        : char10;
+  requeststatus   : zequip_category;
+  requireddate    : /dmo/flight_date not null;
+  remarks         : zdescription;
+
+}
