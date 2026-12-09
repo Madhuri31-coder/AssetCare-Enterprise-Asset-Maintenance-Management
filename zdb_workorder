@@ -1,0 +1,26 @@
+@EndUserText.label : 'Workorder Table'
+@AbapCatalog.enhancement.category : #NOT_EXTENSIBLE
+@AbapCatalog.tableCategory : #TRANSPARENT
+@AbapCatalog.deliveryClass : #A
+@AbapCatalog.dataMaintenance : #RESTRICTED
+define table zdb_workorder {
+
+  key client       : abap.clnt not null;
+  key workorderid  : /dmo/carrier_id not null;
+  key requestid    : /dmo/carrier_id not null;
+  key equipmentid  : /dmo/carrier_id not null;
+  workordertype    : zequip_category;
+  workorderdate    : /dmo/flight_date not null;
+  plannedstartdate : /dmo/flight_date not null;
+  plannedenddate   : /dmo/flight_date not null;
+  actualstartdate  : /dmo/flight_date not null;
+  actualenddate    : /dmo/flight_date not null;
+  workorderstatus  : zequip_category;
+  @Semantics.amount.currencyCode : '/dmo/flight.currency_code'
+  estimatedcost    : /dmo/flight_price;
+  @Semantics.amount.currencyCode : '/dmo/flight.currency_code'
+  actualcost       : /dmo/flight_price;
+  currency         : /dmo/currency_code;
+  supervisor       : name2;
+
+}
