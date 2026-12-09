@@ -1,0 +1,17 @@
+@AbapCatalog.viewEnhancementCategory: [#NONE]
+@AccessControl.authorizationCheck: #NOT_REQUIRED
+@EndUserText.label: 'maintenance'
+@Metadata.ignorePropagatedAnnotations: true
+define view entity zi_maintenance as select from zdb_maintenance
+{
+    key requestid as Requestid,
+    key equipmentid as Equipmentid,
+    requestdate as Requestdate,
+    reportedby as Reportedby,
+    problemtitle as Problemtitle,
+    problemdesc as Problemdesc,
+    priority as Priority,
+    requeststatus as Requeststatus,
+    requireddate as Requireddate,
+    remarks as Remarks
+}
