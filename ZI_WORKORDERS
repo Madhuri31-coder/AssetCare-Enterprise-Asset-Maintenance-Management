@@ -1,0 +1,26 @@
+@AbapCatalog.viewEnhancementCategory: [#NONE]
+@AccessControl.authorizationCheck: #NOT_REQUIRED
+@EndUserText.label: 'WORKORDERS'
+@Metadata.ignorePropagatedAnnotations: true
+define view entity ZI_WORKORDERS
+  as select from zdb_workorder
+{
+  key workorderid      as Workorderid,
+  key requestid        as Requestid,
+  key equipmentid      as Equipmentid,
+      workordertype    as Workordertype,
+      workorderdate    as Workorderdate,
+      plannedstartdate as Plannedstartdate,
+      plannedenddate   as Plannedenddate,
+      actualstartdate  as Actualstartdate,
+      actualenddate    as Actualenddate,
+      workorderstatus  as Workorderstatus,
+      @Semantics.amount.currencyCode : 'Currency'
+
+      estimatedcost    as Estimatedcost,
+      @Semantics.amount.currencyCode : 'Currency'
+
+      actualcost       as Actualcost,
+      currency         as Currency,
+      supervisor       as Supervisor
+}
