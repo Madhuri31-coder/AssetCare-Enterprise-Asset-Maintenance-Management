@@ -1,0 +1,30 @@
+@AccessControl.authorizationCheck: #NOT_REQUIRED
+@EndUserText.label: 'Equipment'
+@Metadata.ignorePropagatedAnnotations: true
+define root view entity ZI_EQUIPMEMENT as select from zdb_equipment
+association[1..1] to zi_maintenance as _maintenance 
+on $projection.EquipId = _maintenance.Equipmentid
+
+
+{
+    key equip_id as EquipId,
+    equip_name as EquipName,
+    equip_categ as EquipCateg,
+    manufacturer as Manufacturer,
+    model_no as ModelNo,
+    serial_no as SerialNo,
+    install_date as InstallDate,
+    plant as Plant,
+    location as Location,
+     @Semantics.amount.currencyCode : 'Currency'
+    
+    acquisition_cost as AcquisitionCost,
+    currency as Currency,
+    operational_status as OperationalStatus,
+    local_created_by as LocalCreatedBy,
+    local_created_at as LocalCreatedAt,
+    local_last_changed_by as LocalLastChangedBy,
+    local_last_changed_at as LocalLastChangedAt,
+    last_changed_at as LastChangedAt,
+    _maintenance  // Make association public
+}
