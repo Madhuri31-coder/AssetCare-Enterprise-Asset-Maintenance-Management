@@ -1,0 +1,14 @@
+@AbapCatalog.viewEnhancementCategory: [#NONE]
+@AccessControl.authorizationCheck: #NOT_REQUIRED
+@EndUserText.label: 'Technician Management'
+@Metadata.ignorePropagatedAnnotations: true
+define view entity ZI_TECH_MANAGE as select from zdb_tech_manage
+{
+    key technicianid as Technicianid,
+    technicianname as Technicianname,
+    skillcategory as Skillcategory,
+    experienceyears as Experienceyears,
+    plant as Plant,
+    availabilitystatus as Availabilitystatus,
+    contactnumber as Contactnumber
+}
