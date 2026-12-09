@@ -1,0 +1,20 @@
+@EndUserText.label : 'Spare Parts'
+@AbapCatalog.enhancement.category : #NOT_EXTENSIBLE
+@AbapCatalog.tableCategory : #TRANSPARENT
+@AbapCatalog.deliveryClass : #A
+@AbapCatalog.dataMaintenance : #RESTRICTED
+define table zdb_spareparts {
+
+  key client        : abap.clnt not null;
+  key partid        : /dmo/carrier_id not null;
+  partname          : /dmo/carrier_name;
+  partcategory      : zequip_category;
+  plant             : yman_plant;
+  availablequantity : zquantity;
+  minimumquantity   : zquantity;
+  unitofmeasure     : zde_unit;
+  @Semantics.amount.currencyCode : '/dmo/flight.currency_code'
+  unitprice         : /dmo/flight_price;
+  currency          : /dmo/currency_code;
+
+}
