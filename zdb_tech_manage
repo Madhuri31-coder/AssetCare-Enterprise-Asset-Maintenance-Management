@@ -1,0 +1,17 @@
+@EndUserText.label : 'Technician Management'
+@AbapCatalog.enhancement.category : #NOT_EXTENSIBLE
+@AbapCatalog.tableCategory : #TRANSPARENT
+@AbapCatalog.deliveryClass : #A
+@AbapCatalog.dataMaintenance : #RESTRICTED
+define table zdb_tech_manage {
+
+  key client         : abap.clnt not null;
+  key technicianid   : /dmo/carrier_id not null;
+  technicianname     : name2;
+  skillcategory      : zequip_category;
+  experienceyears    : numc5;
+  plant              : yman_plant;
+  availabilitystatus : zequip_category;
+  contactnumber      : /dmo/phone_number;
+
+}
