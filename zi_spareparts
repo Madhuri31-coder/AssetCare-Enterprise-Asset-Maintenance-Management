@@ -1,0 +1,20 @@
+@AbapCatalog.viewEnhancementCategory: [#NONE]
+@AccessControl.authorizationCheck: #NOT_REQUIRED
+@EndUserText.label: 'Spare parts'
+@Metadata.ignorePropagatedAnnotations: true
+define view entity zi_spareparts
+  as select from zdb_spareparts
+{
+  key partid            as Partid,
+      partname          as Partname,
+      partcategory      as Partcategory,
+      plant             as Plant,
+      availablequantity as Availablequantity,
+      minimumquantity   as Minimumquantity,
+      unitofmeasure     as Unitofmeasure,
+      @Semantics.amount.currencyCode : 'Currency'
+
+      unitprice         as Unitprice,
+      currency          as Currency
+}
+                                           
