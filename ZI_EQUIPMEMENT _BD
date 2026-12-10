@@ -1,0 +1,78 @@
+managed implementation in class zbp_i_equipmements unique;
+strict ( 2 );
+with draft;
+define behavior for ZI_EQUIPMEMENT alias equip
+
+persistent table zdb_equipment1
+draft table zdb_equipment_dr
+lock master
+total etag LastChangedAt
+authorization master ( instance )
+etag master LocalLastChangedAt
+
+{
+  draft action Activate;
+  draft action Discard;
+  draft action Edit;
+  draft action Resume;
+  draft determine action Prepare;
+  create ( authorization : global );
+  update;
+  delete;
+  field ( numbering : managed, readonly ) EquipId;
+  field ( mandatory ) EquipName, Plant, EquipCateg;
+  validation aquisition_cost on save { field AcquisitionCost; }
+  validation installation_date on save { field InstallDate; }
+  determination serial_no on save { field SerialNo; }
+
+  association _maintenance { create; }
+  mapping for zdb_equipment1
+    {
+      EquipId           = equip_id;
+      EquipName         = equip_name;
+      EquipCateg        = equip_categ;
+      Manufacturer      = manufacturer;
+      ModelNo           = model_no;
+      SerialNo          = serial_no;
+      InstallDate       = install_date;
+      Plant             = plant;
+      Location          = location;
+      Acquisitioncost   = acquisition_Cost;
+      Currency          = currency;
+      Operationalstatus = operational_Status;
+    }
+}
+
+define behavior for zi_maintenance alias maintenance
+persistent table zdb_maintenance
+draft table zdb_maint_dr
+lock dependent by _equip
+authorization dependent by _equip
+//etag master
+{
+  update;
+  delete;
+  field ( numbering : managed ) Requestid;
+  field ( readonly ) Requestid, Equipmentid;
+  field ( mandatory ) Priority;
+  validation new_request on save { field Requestid; }
+  determination request_date on save { field Requestdate; }
+  determination request_status on modify { field Requeststatus; }
+  action approve result [1] $self;
+  action reject result [1] $self;
+  field ( mandatory ) Problemtitle, Problemdesc;
+  association _equip;
+  mapping for zdb_maintenance1
+    {
+      Equipmentid   = equipmentid;
+      Priority      = priority;
+      Problemdesc   = problemdesc;
+      Problemtitle  = problemtitle;
+      Remarks       = remarks;
+      Reportedby    = reportedby;
+      Requestdate   = requestdate;
+      Requestid     = requestid;
+      Requeststatus = requeststatus;
+      Requireddate  = requireddate;
+    }
+}
