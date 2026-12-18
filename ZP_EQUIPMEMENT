@@ -1,0 +1,46 @@
+@AccessControl.authorizationCheck: #NOT_REQUIRED
+@EndUserText.label: 'projection view'
+@Metadata.ignorePropagatedAnnotations: true
+@Metadata.allowExtensions: true
+define root view entity ZP_EQUIPMEMENT
+  as projection on ZI_EQUIPMEMENT
+
+{
+      @EndUserText.label: 'Equipment ID'
+  key EquipId,
+      EquipName,
+      EquipCateg,
+      Manufacturer,
+      ModelNo,
+      SerialNo,
+      InstallDate,
+      Plant,
+      Location,
+      @Semantics.amount.currencyCode: 'Currency'
+      AcquisitionCost,
+      Currency,
+
+      @Consumption.valueHelpDefinition: [
+      {
+      entity: {
+      name: 'ZVH_STATUS',
+      element: 'OperationalStatus'
+      }
+
+      }
+      ]
+
+      @ObjectModel.text.element: ['stat_desc']
+       @UI.textArrangement: #TEXT_ONLY
+      OperationalStatus,
+
+      LocalCreatedBy,
+      LocalCreatedAt,
+      LocalLastChangedBy,
+      LocalLastChangedAt,
+      LastChangedAt,
+      stat_desc,
+      //,
+      /* Associations */
+      _maintenance : redirected to composition child ZP_MAINTENANCE
+}
