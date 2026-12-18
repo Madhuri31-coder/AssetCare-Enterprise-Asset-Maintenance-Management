@@ -1,0 +1,98 @@
+@Metadata.layer: #CORE
+@UI.headerInfo :{ typeName: 'Equipment',
+  typeNamePlural: 'Equipments',
+  title:       { type: #STANDARD, value: 'EquipId' },
+  description: { type: #STANDARD, value: 'EquipName' }
+}
+annotate view ZP_EQUIPMEMENT with
+{
+  @UI.facet: [{
+    id: 'EquipmentCreate',
+    purpose: #STANDARD,
+    type: #FIELDGROUP_REFERENCE,
+    targetQualifier: 'EquipmentCreate',
+    label: 'Equipment Details',
+    position: 10
+  },{
+  purpose: #STANDARD,
+  type: #LINEITEM_REFERENCE,
+  targetElement: '_maintenance',
+  targetQualifier: 'Maintenance',
+  label: 'Maintenance Information',
+  id: 'maintenance',
+  position: 20
+
+  },
+
+    {   purpose: #STANDARD,
+  qualifier: 'Equipment',
+  label: 'Equipment Information',
+  type: #IDENTIFICATION_REFERENCE,
+  id: 'Equipment' }
+  ]
+
+  @UI.lineItem: [{ label : ' Equipment Id' ,position: 10 }]
+  @UI.identification: [{ qualifier: 'Equipment',label : 'Equipment Id',position:10 }]
+  EquipId;
+  @UI.fieldGroup: [
+    { label : 'Equipment Name',qualifier: 'EquipmentCreate', position: 10 }
+  ]
+  @UI.selectionField: [{ position: 10 }]
+  @UI.identification: [{  qualifier: 'Equipment',label : 'EquipName' ,position:20}]
+  EquipName;
+  @UI.identification: [{  qualifier: 'Equipment',label : 'EquipCateg',position:30 }]
+  @UI.fieldGroup: [
+      { label : 'Equipment Category', qualifier: 'EquipmentCreate', position: 20 }
+  ]
+  EquipCateg;
+  @UI.selectionField: [{ position: 20 }]
+  @UI.lineItem: [{ label : 'Manufacturer',position:20 }]
+  @UI.identification: [{  qualifier: 'Equipment',label : 'Manufacturer' ,position:40}]
+  @UI.fieldGroup: [
+     { label : 'Manufacturer',qualifier: 'EquipmentCreate', position: 30 }
+  ]
+  Manufacturer;
+  @UI.identification: [{  qualifier: 'Equipment',label : 'ModelNo',position: 50}]
+  @UI.lineItem: [{ label : 'ModelNo',position: 30}]
+  @UI.fieldGroup: [
+    { label : 'ModelNo',qualifier: 'EquipmentCreate', position: 40 } ]
+  ModelNo;
+  @UI.identification: [{  qualifier: 'Equipment',label : 'SerialNo',position:60 }]
+  @UI.lineItem: [{ label : 'SerialNo' ,position: 40}]
+  @UI.fieldGroup: [
+  { label : 'Serial No',qualifier: 'EquipmentCreate', position: 50 } ]
+  SerialNo;
+  @UI.selectionField: [{ position: 30 }]
+  @UI.lineItem: [{ label : 'InstallDate',position: 50}]
+  @UI.identification: [{ qualifier: 'Equipment', label : 'InstallDate' ,position:70 }]
+  @UI.fieldGroup: [
+  { label : 'Install Date',qualifier: 'EquipmentCreate', position: 60 } ]
+  InstallDate;
+  @UI.fieldGroup: [
+  { label : 'Plant',qualifier: 'EquipmentCreate', position: 70 } ]
+  @UI.identification: [{  qualifier: 'Equipment',label : 'Plant',position: 80}]
+  @UI.lineItem: [{ label : 'Plant' ,position: 60 }]
+  Plant;
+  @UI.fieldGroup: [
+  { label : 'Location',qualifier: 'EquipmentCreate', position: 80 } ]
+  @UI.lineItem: [{ label : 'Location',position: 70}]
+  @UI.identification: [{  qualifier: 'Equipment',label : 'Location',position:90 }]
+  Location;
+  @UI.fieldGroup: [
+     { label : 'Acquisition Cost',qualifier: 'EquipmentCreate', position: 90 } ]
+  @UI.identification: [{  qualifier: 'Equipment',label : 'AcquisitionCost',position:100 }]
+  AcquisitionCost;
+  @UI.fieldGroup: [
+      { label : 'Currency',qualifier: 'EquipmentCreate', position: 100 } ]
+  @UI.identification: [{  qualifier: 'Equipment',label : 'Currency',position: 110}]
+  Currency;
+  @UI.fieldGroup: [
+    { label : 'Operational Status',qualifier: 'EquipmentCreate', position: 110 } ]
+  @UI.identification: [{  qualifier: 'Equipment',label : 'Operational Status',position:120 }]
+  @UI.lineItem: [{ label : 'Operational Status',position: 80}]
+  
+  OperationalStatus;
+
+
+
+}
