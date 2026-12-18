@@ -1,0 +1,198 @@
+CLASS lhc_equip DEFINITION INHERITING FROM cl_abap_behavior_handler.
+  PRIVATE SECTION.
+
+    METHODS get_instance_features FOR INSTANCE FEATURES
+     keys REQUEST requested_features FOR equip RESULT result.
+
+    METHODS get_instance_authorizations FOR INSTANCE AUTHORIZATION
+      keys REQUEST requested_authorizations FOR equip RESULT result.
+
+    METHODS aquisition_cost FOR VALIDATE ON SAVE
+       keys FOR equip~aquisition_cost.
+
+    METHODS installation_date FOR VALIDATE ON SAVE
+       keys FOR equip~installation_date.
+    METHODS serial_num FOR DETERMINE ON SAVE
+       keys FOR equip~serial_num.
+
+ENDCLASS.
+
+CLASS lhc_equip IMPLEMENTATION.
+
+  METHOD get_instance_features.
+  ENDMETHOD.
+
+  METHOD get_instance_authorizations.
+  ENDMETHOD.
+
+  METHOD serial_num.
+    DATA: lt_update TYPE TABLE FOR UPDATE zi_equipmement.
+    READ ENTITIES OF zi_equipmement
+    IN LOCAL MODE
+    ENTITY equip
+    FIELDS ( SerialNo )
+    WITH CORRESPONDING #( keys )
+    RESULT DATA(lt_Result).
+    DELETE lt_result WHERE SerialNo IS NOT INITIAL.   " <-- the guard
+    IF lt_result IS INITIAL.
+      RETURN.
+    ENDIF.
+
+
+
+    TRY.
+        cl_numberrange_runtime=>number_get(
+        EXPORTING nr_range_nr       = '01'
+                  object            = 'ZEQUIP_SNO'
+                  quantity          = CONV #( lines( lt_Result ) )
+        IMPORTING number            = DATA(lv_last)
+                  returned_quantity = DATA(lv_qty) ).
+      CATCH cx_nr_object_not_found cx_number_ranges INTO DATA(lx).
+        "handle exception
+        LOOP AT lt_result INTO DATA(ls_fail).
+          APPEND VALUE #( %tky = ls_fail-%tky
+                        %msg = new_message_with_text(
+                                 text     = lx->get_text( )
+                                 severity = if_abap_behv_message=>severity-error ) )
+               TO reported-equip.
+        ENDLOOP.
+        RETURN.
+    ENDTRY.
+    DATA(lv_current) = CONV int8( lv_last ) - lv_qty.
+    LOOP AT lt_result INTO DATA(ls_Res).
+      lv_current += 1.
+      DATA(lv_ser) = lv_current.
+      APPEND VALUE #( %tky = ls_res-%tky SerialNo = lv_Ser ) TO lt_update.
+    ENDLOOP.
+    IF lt_update IS NOT INITIAL.
+      MODIFY ENTITIES OF zi_equipmement
+      IN LOCAL MODE
+      ENTITY equip
+      UPDATE FIELDS ( SerialNo )
+      WITH lt_update.
+    ENDIF.
+
+  ENDMETHOD.
+
+  METHOD aquisition_cost.
+    READ ENTITIES OF zi_equipmement
+    IN LOCAL MODE
+    ENTITY equip
+    FIELDS ( AcquisitionCost )
+    WITH CORRESPONDING #( keys )
+    RESULT DATA(lt_Result).
+    LOOP AT lt_Result INTO DATA(ls_res).
+      APPEND VALUE #( %tky = ls_res-%tky %state_area = 'Validate_cost' ) TO reported-equip.
+
+      IF ls_Res-AcquisitionCost < 0.
+
+        APPEND VALUE #( %tky = ls_res-%tky  ) TO failed-equip.
+        APPEND VALUE #( %tky = ls_res-%tky %state_area = 'Validate_cost'
+        %msg = new_message_with_text( text = 'Cost cannot be negative' severity = if_abap_behv_message=>severity-error  )
+        %element-AcquisitionCost = if_abap_behv=>mk-on ) TO reported-equip.
+
+      ENDIF.
+
+    ENDLOOP.
+
+
+  ENDMETHOD.
+
+  METHOD installation_date.
+    READ ENTITIES OF zi_equipmement
+      IN LOCAL MODE
+      ENTITY equip
+      FIELDS ( InstallDate )
+      WITH CORRESPONDING #( keys )
+      RESULT DATA(lt_Result).
+    DATA(lv_date) = cl_abap_context_info=>get_system_date( ).
+    LOOP AT lt_Result INTO DATA(ls_res).
+      APPEND VALUE #( %tky = ls_res-%tky %state_area = 'Install_date' ) TO reported-equip.
+      IF ls_Res-InstallDate GT lv_date.
+        APPEND VALUE #( %tky = ls_res-%tky ) TO failed-equip.
+        APPEND VALUE #( %tky = ls_res-%tky %state_area = 'Install_date' %msg = new_message_with_text(
+        text = 'Date cannot be in future' severity = if_abap_behv_message=>severity-error
+         ) %element-InstallDate = if_abap_behv=>mk-on ) TO reported-equip.
+      ENDIF.
+    ENDLOOP.
+  ENDMETHOD.
+
+ENDCLASS.
+
+CLASS lhc_maintenance DEFINITION INHERITING FROM cl_abap_behavior_handler.
+  PRIVATE SECTION.
+
+
+    METHODS get_instance_authorizations FOR INSTANCE AUTHORIZATION
+      keys REQUEST requested_authorizations FOR maintenance RESULT result.
+
+    METHODS approve FOR MODIFY
+       keys FOR ACTION maintenance~approve RESULT result.
+
+    METHODS reject FOR MODIFY
+       keys FOR ACTION maintenance~reject RESULT result.
+
+    METHODS request_status FOR DETERMINE ON MODIFY
+       keys FOR maintenance~request_status.
+
+    METHODS request_date FOR DETERMINE ON SAVE
+       keys FOR maintenance~request_date.
+
+    METHODS new_request FOR VALIDATE ON SAVE
+       keys FOR maintenance~new_request.
+ENDCLASS.
+
+CLASS lhc_maintenance IMPLEMENTATION.
+
+  METHOD get_instance_authorizations.
+  ENDMETHOD.
+
+  METHOD approve.
+  ENDMETHOD.
+
+  METHOD reject.
+  ENDMETHOD.
+
+  METHOD request_status.
+
+
+
+  ENDMETHOD.
+
+  METHOD request_date.
+
+   ENDMETHOD.
+
+  METHOD new_request.
+
+    READ ENTITIES OF zi_equipmement
+     IN LOCAL MODE
+     ENTITY equip BY \_maintenance
+     FIELDS ( Requeststatus ) WITH CORRESPONDING #( keys )
+     RESULT DATA(lt_Result).
+
+    READ ENTITIES OF zi_equipmement
+        IN LOCAL MODE
+        ENTITY maintenance BY \_equip
+        ALL FIELDS WITH  CORRESPONDING #( keys )
+        RESULT DATA(lt_maintain).
+
+    READ TABLE lt_Result INTO DATA(ls_Result) INDEX 1.
+    IF sy-subrc = 0.
+
+      READ TABLE lt_maintain INTO DATA(ls_main) INDEX 1.
+      IF sy-subrc = 0.
+        APPEND VALUE #( %tky = ls_result-%tky %state_area = 'Install_date' ) TO reported-maintenance.
+
+        IF ls_result-Requeststatus = 'R'.
+          APPEND VALUE #( %tky = ls_result-%tky ) TO failed-maintenance.
+          APPEND VALUE #(  %tky = ls_result-%tky %state_area = 'Install_date'
+          %msg = new_message_with_text( text = 'Equipment is retired.No maintenance required' severity = if_abap_behv_message=>severity-error )
+          %element-requestid = if_abap_behv=>mk-on ) TO reported-maintenance.
+        ENDIF.
+      ENDIF.
+
+    ENDIF.
+  ENDMETHOD.
+
+ENDCLASS.
