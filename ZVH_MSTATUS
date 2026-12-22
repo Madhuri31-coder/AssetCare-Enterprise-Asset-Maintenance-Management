@@ -1,0 +1,25 @@
+@AbapCatalog.viewEnhancementCategory: [#NONE]
+@AccessControl.authorizationCheck: #NOT_REQUIRED
+@EndUserText.label: 'MSTATUS'
+@Metadata.ignorePropagatedAnnotations: true
+define view entity ZVH_MSTATUS as  select from DDCDS_CUSTOMER_DOMAIN_VALUE_T( p_domain_name : 'ZDOM_MSTATUS' )
+{
+      @UI.hidden: true
+  key domain_name,
+      @UI.hidden: true
+  key value_position,
+      @UI.hidden: true
+  key language,
+
+      @EndUserText.label: 'Status Code'
+      @Search.defaultSearchElement: true
+       @ObjectModel.text.element: ['Description']
+      value_low as OperationalStatus,
+
+      @EndUserText.label: 'Status Description'
+      @Semantics.text: true
+      @Search.defaultSearchElement: true
+      
+      text      as Description
+}
+where language = $session.system_language
