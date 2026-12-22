@@ -50,8 +50,7 @@ annotate view ZP_MAINTENANCE with
      qualifier: 'Maintenance',
      label: 'Requestdate'
    }]
-  @UI.identification: [{ qualifier: 'Maintenance',label : 'Requestdate',position:20 }]
-  @UI.fieldGroup: [
+   @UI.fieldGroup: [
    { label : 'Requestdate',qualifier: 'MaintenanceCreate', position: 20 }]
   Requestdate;
   @UI.fieldGroup: [
