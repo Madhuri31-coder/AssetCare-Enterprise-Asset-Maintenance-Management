@@ -135,41 +135,87 @@ CLASS lhc_maintenance DEFINITION INHERITING FROM cl_abap_behavior_handler.
     METHODS request_status FOR DETERMINE ON MODIFY
        keys FOR maintenance~request_status.
 
-    METHODS request_date FOR DETERMINE ON SAVE
-       keys FOR maintenance~request_date.
+
 
     METHODS new_request FOR VALIDATE ON SAVE
        keys FOR maintenance~new_request.
+    METHODS request_date FOR DETERMINE ON SAVE
+       keys FOR maintenance~request_date.
+    METHODS get_instance_features FOR INSTANCE FEATURES
+      keys REQUEST requested_features FOR maintenance RESULT result.
+    METHODS required_date FOR VALIDATE ON SAVE
+       keys FOR maintenance~required_date.
 ENDCLASS.
 
 CLASS lhc_maintenance IMPLEMENTATION.
 
   METHOD get_instance_authorizations.
+    READ ENTITIES OF zi_equipmement
+       IN LOCAL MODE
+       ENTITY maintenance
+       ALL FIELDS WITH  CORRESPONDING #( keys )
+       RESULT DATA(lt_maintain).
+
   ENDMETHOD.
 
   METHOD approve.
+    DATA : lt_update TYPE TABLE FOR UPDATE zi_maintenance.
+    READ ENTITIES OF zi_equipmement
+      IN LOCAL MODE
+      ENTITY maintenance
+      ALL FIELDS WITH  CORRESPONDING #( keys )
+      RESULT DATA(lt_maintain).
+
+
+
+    LOOP AT lt_maintain INTO DATA(ls_main).
+      APPEND VALUE #( %tky = ls_main-%tky  Requeststatus = 'A' ) TO lt_update.
+
+    ENDLOOP.
+    IF lt_update IS NOT INITIAL.
+      MODIFY ENTITIES OF zi_equipmement
+IN LOCAL MODE
+              ENTITY maintenance
+           UPDATE FIELDS ( Requeststatus )
+           WITH  lt_update.
+
+    ENDIF.
   ENDMETHOD.
 
   METHOD reject.
+    DATA : lt_update TYPE TABLE FOR UPDATE zi_maintenance.
+    READ ENTITIES OF zi_equipmement
+      IN LOCAL MODE
+      ENTITY maintenance
+      ALL FIELDS WITH  CORRESPONDING #( keys )
+      RESULT DATA(lt_maintain).
+
+
+
+    LOOP AT lt_maintain INTO DATA(ls_main).
+      APPEND VALUE #( %tky = ls_main-%tky  Requeststatus = 'R' ) TO lt_update.
+
+    ENDLOOP.
+    IF lt_update IS NOT INITIAL.
+      MODIFY ENTITIES OF zi_equipmement
+IN LOCAL MODE
+              ENTITY maintenance
+           UPDATE FIELDS ( Requeststatus )
+           WITH  lt_update.
+
+    ENDIF.
   ENDMETHOD.
 
   METHOD request_status.
 
 
-
   ENDMETHOD.
 
-  METHOD request_date.
 
-   ENDMETHOD.
 
   METHOD new_request.
 
-    READ ENTITIES OF zi_equipmement
-     IN LOCAL MODE
-     ENTITY equip BY \_maintenance
-     FIELDS ( Requeststatus ) WITH CORRESPONDING #( keys )
-     RESULT DATA(lt_Result).
+
 
     READ ENTITIES OF zi_equipmement
         IN LOCAL MODE
@@ -177,22 +223,86 @@ CLASS lhc_maintenance IMPLEMENTATION.
         ALL FIELDS WITH  CORRESPONDING #( keys )
         RESULT DATA(lt_maintain).
 
-    READ TABLE lt_Result INTO DATA(ls_Result) INDEX 1.
+
+
+    READ TABLE lt_maintain INTO DATA(ls_main) INDEX 1.
     IF sy-subrc = 0.
 
-      READ TABLE lt_maintain INTO DATA(ls_main) INDEX 1.
-      IF sy-subrc = 0.
-        APPEND VALUE #( %tky = ls_result-%tky %state_area = 'Install_date' ) TO reported-maintenance.
+      APPEND VALUE #( %tky = ls_main-%tky %state_area = 'Install_date' ) TO reported-equip.
 
-        IF ls_result-Requeststatus = 'R'.
-          APPEND VALUE #( %tky = ls_result-%tky ) TO failed-maintenance.
-          APPEND VALUE #(  %tky = ls_result-%tky %state_area = 'Install_date'
-          %msg = new_message_with_text( text = 'Equipment is retired.No maintenance required' severity = if_abap_behv_message=>severity-error )
-          %element-requestid = if_abap_behv=>mk-on ) TO reported-maintenance.
-        ENDIF.
+      IF ls_main-OperationalStatus = 'R'.
+        APPEND VALUE #( %tky = ls_main-%tky ) TO failed-equip.
+        APPEND VALUE #(  %tky = ls_main-%tky %state_area = 'Install_date'
+        %msg = new_message_with_text( text = 'Equipment is retired.No maintenance required'
+         severity = if_abap_behv_message=>severity-error )
+) TO reported-equip..
       ENDIF.
-
     ENDIF.
+
+  ENDMETHOD.
+
+  METHOD request_date.
+    DATA : lt_update TYPE TABLE FOR UPDATE zi_maintenance.
+    DATA(lv_date) = cl_abap_context_info=>get_system_date( ).
+
+    READ ENTITIES OF zi_equipmement
+         IN LOCAL MODE
+         ENTITY maintenance
+         ALL FIELDS WITH  CORRESPONDING #( keys )
+         RESULT DATA(lt_maintain).
+    READ TABLE lt_maintain INTO DATA(ls_main) INDEX 1.
+    IF ls_main-Requestdate = lv_date.
+      RETURN.
+    ENDIF.
+    LOOP AT lt_maintain INTO ls_main.
+      APPEND VALUE #( %tky = ls_main-%tky  requestdate = lv_Date ) TO lt_update.
+    ENDLOOP.
+    IF lt_update IS NOT INITIAL.
+      MODIFY ENTITIES OF zi_equipmement
+      IN LOCAL MODE
+      ENTITY maintenance
+      UPDATE FIELDS ( Requestdate )
+      WITH lt_update.
+    ENDIF.
+  ENDMETHOD.
+
+  METHOD get_instance_features.
+    READ ENTITIES OF zi_equipmement
+          IN LOCAL MODE
+          ENTITY maintenance
+          FIELDS ( Requeststatus )  WITH CORRESPONDING #( keys )
+          RESULT DATA(lt_maintain).
+    result = VALUE #( FOR ls IN lt_maintain ( %tky = ls-%tky
+    %action-approve = COND #( WHEN ls-Requeststatus = 'A' OR ls-Requeststatus = 'R' THEN if_abap_behv=>fc-o-disabled
+     ELSE if_abap_behv=>fc-o-enabled )
+    %action-reject = COND #( WHEN ls-Requeststatus = 'R' OR ls-Requeststatus = 'A' THEN if_abap_behv=>fc-o-disabled
+    ELSE if_abap_behv=>fc-o-enabled )
+     %delete = COND #( WHEN ls-Requeststatus IS NOT INITIAL THEN if_abap_behv=>fc-o-disabled
+     ELSE if_abap_behv=>fc-o-enabled )
+      %update = COND #( WHEN ls-Requeststatus IS NOT INITIAL THEN if_abap_behv=>fc-o-disabled
+     ELSE if_abap_behv=>fc-o-enabled ) ) )..
+  ENDMETHOD.
+
+  METHOD required_date.
+    READ ENTITIES OF zi_equipmement
+           IN LOCAL MODE
+           ENTITY maintenance
+           FIELDS ( Requireddate )  WITH CORRESPONDING #( keys )
+           RESULT DATA(lt_maintain).
+    DATA(lv_date) = cl_abap_context_info=>get_system_date(  ).
+    LOOP AT lt_maintain INTO DATA(ls_main).
+      APPEND VALUE #( %tky = ls_main-%tky  %state_area = 'Invalid' ) TO reported-maintenance.
+      IF ls_main-Requireddate LE lv_date.
+        APPEND VALUE #( %tky = ls_main-%tky ) TO failed-maintenance.
+        APPEND VALUE #( %tky = ls_main-%tky  %state_area = 'Invalid'
+        %msg = new_message_with_text( text = 'Required date should be greater than requested Date'
+         severity = if_abap_behv_message=>severity-error )
+          %element-Requireddate =  if_abap_behv=>mk-on  ) TO reported-maintenance.
+      ELSE.
+        RETURN.
+      ENDIF.
+    ENDLOOP.
+
   ENDMETHOD.
 
 ENDCLASS.
