@@ -1,0 +1,25 @@
+CLASS zcl_create_nr_interval DEFINITION PUBLIC FINAL CREATE PUBLIC.
+  PUBLIC SECTION.
+    INTERFACES if_oo_adt_classrun.
+ENDCLASS.
+
+CLASS zcl_create_nr_interval IMPLEMENTATION.
+  METHOD if_oo_adt_classrun~main.
+    DATA interval TYPE cl_numberrange_intervals=>nr_interval.
+    interval = VALUE #( ( nrrangenr = '01'
+                          fromnumber = '0000000001'
+                          tonumber = '9999999999'
+                          procind = 'I' ) ).
+    TRY.
+        cl_numberrange_intervals=>create(
+          EXPORTING interval = interval
+                    object   = 'ZEQUIP_SNO'
+                    subobject = ' '
+          IMPORTING error    = DATA(error)
+                    error_inf = DATA(error_inf) ).
+        out->write( COND #( WHEN error = abap_true THEN 'Interval creation failed' ELSE 'Interval created' ) ).
+      CATCH cx_number_ranges INTO DATA(lx).
+        out->write( lx->get_text( ) ).
+    ENDTRY.
+  ENDMETHOD.
+ENDCLASS.
