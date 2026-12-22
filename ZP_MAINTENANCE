@@ -1,0 +1,26 @@
+@AccessControl.authorizationCheck: #NOT_REQUIRED
+@EndUserText.label: 'MAINTENANCE'
+@Metadata.ignorePropagatedAnnotations: true
+@Metadata.allowExtensions: true
+define view entity ZP_MAINTENANCE as projection on zi_maintenance
+{
+    key Requestid,
+    key Equipmentid,
+    Requestdate,
+    Reportedby,
+    Problemtitle,
+    Problemdesc,
+    Priority,
+    
+
+
+      @ObjectModel.text.element: ['stat_desc']
+       @UI.textArrangement: #TEXT_ONLY
+    
+    Requeststatus,
+    stat_desc,
+    Requireddate,
+    Remarks,
+    /* Associations */
+    _equip: redirected to parent ZP_EQUIPMEMENT
+}
