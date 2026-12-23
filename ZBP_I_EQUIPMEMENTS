@@ -23,6 +23,7 @@ CLASS lhc_equip IMPLEMENTATION.
   ENDMETHOD.
 
   METHOD get_instance_authorizations.
+
   ENDMETHOD.
 
   METHOD serial_num.
@@ -150,11 +151,46 @@ ENDCLASS.
 CLASS lhc_maintenance IMPLEMENTATION.
 
   METHOD get_instance_authorizations.
+
+
     READ ENTITIES OF zi_equipmement
-       IN LOCAL MODE
-       ENTITY maintenance
-       ALL FIELDS WITH  CORRESPONDING #( keys )
-       RESULT DATA(lt_maintain).
+    IN LOCAL MODE
+    ENTITY maintenance BY \_equip
+    ALL FIELDS WITH  CORRESPONDING #( keys )
+    RESULT DATA(lt_equip)
+    LINK DATA(lt_link).
+    .
+
+
+
+    LOOP AT lt_link INTO DATA(ls_link).
+      DATA(lv_plant) = lt_equip[ %tky = ls_link-target-%tky ]-plant.
+
+      AUTHORITY-CHECK OBJECT 'ZAUTH_MAIN'
+ ID 'PLANT' FIELD  lv_Plant
+ ID 'ACTVT' FIELD '02'.
+ data(lv_subrc) = 12.
+
+      APPEND VALUE #( %tky = ls_link-source-%tky
+    %action-approve = COND #( WHEN lv_subrc = 0
+    THEN if_abap_behv=>auth-allowed
+    ELSE if_abap_behv=>auth-unauthorized )
+    %action-reject = COND #( WHEN lv_subrc = 0
+    THEN if_abap_behv=>auth-allowed
+    ELSE if_abap_behv=>auth-unauthorized ) ) TO result.
+
+
+      APPEND VALUE #( %tky = ls_link-source-%tky
+    %action-approve = COND #( WHEN sy-subrc = 0
+    THEN if_abap_behv=>auth-allowed
+    ELSE if_abap_behv=>auth-unauthorized )
+    %action-reject = COND #( WHEN sy-subrc = 0
+    THEN if_abap_behv=>auth-allowed
+    ELSE if_abap_behv=>auth-unauthorized ) ) TO result.
+
+
+
+ ENDLOOP.
 
   ENDMETHOD.
 
@@ -174,7 +210,7 @@ CLASS lhc_maintenance IMPLEMENTATION.
     ENDLOOP.
     IF lt_update IS NOT INITIAL.
       MODIFY ENTITIES OF zi_equipmement
-IN LOCAL MODE
+  IN LOCAL MODE
               ENTITY maintenance
            UPDATE FIELDS ( Requeststatus )
            WITH  lt_update.
@@ -198,7 +234,7 @@ IN LOCAL MODE
     ENDLOOP.
     IF lt_update IS NOT INITIAL.
       MODIFY ENTITIES OF zi_equipmement
-IN LOCAL MODE
+  IN LOCAL MODE
               ENTITY maintenance
            UPDATE FIELDS ( Requeststatus )
            WITH  lt_update.
@@ -235,7 +271,7 @@ IN LOCAL MODE
         APPEND VALUE #(  %tky = ls_main-%tky %state_area = 'Install_date'
         %msg = new_message_with_text( text = 'Equipment is retired.No maintenance required'
          severity = if_abap_behv_message=>severity-error )
-) TO reported-equip..
+  ) TO reported-equip..
       ENDIF.
     ENDIF.
 
@@ -283,26 +319,56 @@ IN LOCAL MODE
      ELSE if_abap_behv=>fc-o-enabled ) ) )..
   ENDMETHOD.
 
+*  METHOD required_date.
+*    READ ENTITIES OF zi_equipmement
+*           IN LOCAL MODE
+*           ENTITY maintenance
+*           FIELDS ( Requestdate Requireddate )  WITH CORRESPONDING #( keys )
+*           RESULT DATA(lt_maintain).
+*    DATA(lv_date) = cl_abap_context_info=>get_system_date(  ).
+*    LOOP AT lt_maintain INTO DATA(ls_main).
+*      APPEND VALUE #( %tky = ls_main-%tky  %state_area = 'Invalid' ) TO reported-maintenance.
+*      IF ls_main-Requireddate LE ls_main-Requestdate.
+*        APPEND VALUE #( %tky = ls_main-%tky ) TO failed-maintenance.
+*        APPEND VALUE #( %tky = ls_main-%tky  %state_area = 'Invalid'
+*        %msg = new_message_with_text( text = 'Required date should be greater than requested Date'
+*         severity = if_abap_behv_message=>severity-error )
+*          %element-Requireddate =  if_abap_behv=>mk-on  ) TO reported-maintenance.
+*
+*      ENDIF.
+*    ENDLOOP.
+*
+*  ENDMETHOD.
   METHOD required_date.
-    READ ENTITIES OF zi_equipmement
-           IN LOCAL MODE
-           ENTITY maintenance
-           FIELDS ( Requireddate )  WITH CORRESPONDING #( keys )
-           RESULT DATA(lt_maintain).
-    DATA(lv_date) = cl_abap_context_info=>get_system_date(  ).
-    LOOP AT lt_maintain INTO DATA(ls_main).
-      APPEND VALUE #( %tky = ls_main-%tky  %state_area = 'Invalid' ) TO reported-maintenance.
-      IF ls_main-Requireddate LE lv_date.
-        APPEND VALUE #( %tky = ls_main-%tky ) TO failed-maintenance.
-        APPEND VALUE #( %tky = ls_main-%tky  %state_area = 'Invalid'
-        %msg = new_message_with_text( text = 'Required date should be greater than requested Date'
-         severity = if_abap_behv_message=>severity-error )
-          %element-Requireddate =  if_abap_behv=>mk-on  ) TO reported-maintenance.
-      ELSE.
-        RETURN.
-      ENDIF.
-    ENDLOOP.
 
-  ENDMETHOD.
+  READ ENTITIES OF zi_equipmement IN LOCAL MODE
+    ENTITY maintenance
+    FIELDS ( Requireddate ) WITH CORRESPONDING #( keys )
+    RESULT DATA(lt_maintain).
+
+  DATA(lv_date) = cl_abap_context_info=>get_system_date( ).
+
+  " clear old messages for this validation
+  LOOP AT keys INTO DATA(ls_key).
+    APPEND VALUE #( %tky = ls_key-%tky
+                    %state_area = 'VALIDATE_REQ_DATE' ) TO reported-maintenance.
+  ENDLOOP.
+
+  LOOP AT lt_maintain INTO DATA(ls_main).
+    IF ls_main-Requireddate IS INITIAL OR ls_main-Requireddate <= lv_date.
+      APPEND VALUE #( %tky = ls_main-%tky ) TO failed-maintenance.
+      APPEND VALUE #( %tky        = ls_main-%tky
+       %path = VALUE #( equip-%is_draft = ls_main-%is_draft
+                                 equip-EquipId   = ls_main-Equipmentid )
+                      %state_area = 'VALIDATE_REQ_DATE'
+                      %msg        = new_message_with_text(
+                                      severity = if_abap_behv_message=>severity-error
+                                      text     = 'Required date must be after today' )
+                      %element-Requireddate = if_abap_behv=>mk-on )
+        TO reported-maintenance.
+    ENDIF.
+  ENDLOOP.
+
+ENDMETHOD.
 
 ENDCLASS.
