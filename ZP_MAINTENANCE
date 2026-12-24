@@ -22,5 +22,7 @@ define view entity ZP_MAINTENANCE as projection on zi_maintenance
     Requireddate,
     Remarks,
     /* Associations */
-    _equip: redirected to parent ZP_EQUIPMEMENT
+    _equip: redirected to parent ZP_EQUIPMEMENT,
+    _work : redirected to composition child ZP_WORKORDERS
+    
 }
