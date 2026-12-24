@@ -1,0 +1,27 @@
+@AccessControl.authorizationCheck: #NOT_REQUIRED
+@EndUserText.label: 'PView'
+@Metadata.ignorePropagatedAnnotations: true
+@Metadata.allowExtensions: true
+define view entity ZP_WORKORDERS as projection on ZI_WORKORDERS
+{
+    key Workorderid,
+    key Requestid,
+    key Equipmentid,
+    Workordertype,
+    Workorderdate,
+    Plannedstartdate,
+    Plannedenddate,
+    Actualstartdate,
+    Actualenddate,
+    Workorderstatus,
+    @Semantics.amount.currencyCode: 'Currency'
+    Estimatedcost,
+     @Semantics.amount.currencyCode: 'Currency'
+    Actualcost,
+    Currency,
+    Supervisor,
+    /* Associations */
+    _maintenance : redirected to parent ZP_MAINTENANCE,
+    _equip :  redirected to ZP_EQUIPMEMENT     
+}
+
