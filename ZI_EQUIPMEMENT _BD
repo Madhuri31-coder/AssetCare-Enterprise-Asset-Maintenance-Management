@@ -13,7 +13,9 @@ etag master LocalLastChangedAt
 {
 
   create;
+
   update ( features : instance );
+
   delete ( features : instance );
   field ( readonly ) SerialNo;
   field ( numbering : managed, readonly ) EquipId;
@@ -26,8 +28,14 @@ etag master LocalLastChangedAt
   draft action Discard;
   draft action Edit;
   draft action Resume;
-  draft determine action Prepare;
+  draft determine action Prepare
+
+  {
+    validation aquisition_cost;
+    validation installation_date;
+  }
   association _maintenance { create; with draft; }
+  association _work;
   mapping for zdb_equipment1
     {
       EquipId           = equip_id;
@@ -54,20 +62,21 @@ authorization dependent by _equip
 
 {
 
-  update( features : instance );
-  delete( features : instance );
+  update ( features : instance );
+  delete ( features : instance );
 
   field ( numbering : managed ) Requestid;
-  field ( readonly ) Requestid, Requeststatus,Requestdate, Equipmentid;
+  field ( readonly ) Requestid, Requeststatus, Requestdate, Equipmentid;
   field ( mandatory ) Priority;
-  validation required_date on save { field Requireddate; }
-  validation new_request on save {  create; update;}
-  determination request_date on save { create;update; }
+  validation required_date on save { field Requireddate; create; update; }
+  validation new_request on save { create; update; }
+  determination request_date on save { create; update; }
   determination request_status on modify { field Requeststatus; }
   action ( features : instance ) approve result [1] $self;
   action ( features : instance ) reject result [1] $self;
   field ( mandatory ) Problemtitle, Problemdesc;
   association _equip;
+  association _work { create; with draft; }
   mapping for zdb_maintenance
     {
       Equipmentid   = equipmentid;
@@ -80,5 +89,44 @@ authorization dependent by _equip
       Requestid     = requestid;
       Requeststatus = requeststatus;
       Requireddate  = requireddate;
+    }
+}
+define behavior for ZI_WORKORDERS alias work
+persistent table zdb_workorder
+draft table zdb_workorder_d
+lock dependent by _equip
+authorization dependent by _equip
+{
+  update ( features : instance );
+  delete ( features : instance );
+  validation approved_request on save { create; update; field Workorderid; }
+  validation validate_dates on save { create; update; field Plannedenddate, Plannedstartdate; }
+  action ( features : instance ) start result [1] $self;
+  action ( features : instance ) cancel result [1] $self;
+  action ( features : instance ) release result [1] $self;
+  action ( features : instance ) complete result [1] $self;
+
+  field ( numbering : managed ) Workorderid;
+  field ( readonly ) Requestid, Equipmentid, Workorderid;
+  field ( mandatory ) Actualcost, Estimatedcost;
+  association _maintenance;
+  association _equip;
+
+  mapping for zdb_workorder
+    {
+      Actualcost       = actualcost;
+      Actualenddate    = actualenddate;
+      Actualstartdate  = actualstartdate;
+      Currency         = currency;
+      Equipmentid      = equipmentid;
+      Estimatedcost    = estimatedcost;
+      Plannedenddate   = plannedenddate;
+      Plannedstartdate = plannedstartdate;
+      Requestid        = requestid;
+      Supervisor       = supervisor;
+      Workorderdate    = workorderdate;
+      Workorderid      = workorderid;
+      Workorderstatus  = workorderstatus;
+      Workordertype    = workordertype;
     }
 }
