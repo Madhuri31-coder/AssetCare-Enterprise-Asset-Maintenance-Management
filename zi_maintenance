@@ -3,6 +3,11 @@
 @EndUserText.label: 'maintenance'
 @Metadata.ignorePropagatedAnnotations: true
 define view entity zi_maintenance as select from zdb_maintenance
+association to parent ZI_EQUIPMEMENT as _equip
+on $projection.Equipmentid = _equip.EquipId
+composition[0..*] of ZI_WORKORDERS as _work
+association [0..1] to ZVH_MSTATUS as _Status
+  on $projection.Requeststatus = _Status.OperationalStatus
 {
     key requestid as Requestid,
     key equipmentid as Equipmentid,
@@ -13,5 +18,8 @@ define view entity zi_maintenance as select from zdb_maintenance
     priority as Priority,
     requeststatus as Requeststatus,
     requireddate as Requireddate,
-    remarks as Remarks
+    remarks as Remarks,
+      _Status.Description as stat_desc,
+    _equip,
+    _work
 }
