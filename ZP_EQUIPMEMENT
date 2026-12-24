@@ -42,5 +42,6 @@ define root view entity ZP_EQUIPMEMENT
       stat_desc,
       //,
       /* Associations */
-      _maintenance : redirected to composition child ZP_MAINTENANCE
+      _maintenance : redirected to composition child ZP_MAINTENANCE,
+      _work : redirected to ZP_WORKORDERS
 }
