@@ -1,0 +1,42 @@
+projection;
+strict ( 2 );
+use draft;
+
+define behavior for ZP_EQUIPMEMENT alias equip
+{
+  use create;
+  use update;
+  use delete;
+
+  use action Activate;
+  use action Discard;
+  use action Edit;
+  use action Resume;
+  use action Prepare;
+
+  use association _maintenance { create; with draft; }
+  use association _work ;
+}
+
+define behavior for ZP_MAINTENANCE alias maintenance
+{
+  use update;
+  use delete;
+
+  use action approve;
+  use action reject;
+
+  use association _equip;
+  use association _work { create; with draft; }
+}
+define behavior for ZP_WORKORDERS alias work
+{
+  use update;
+  use delete;
+  use action start;
+  use action complete;
+  use action release;
+  use action cancel;
+  use association _equip;
+  use association _maintenance;
+}
