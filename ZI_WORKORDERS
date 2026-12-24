@@ -4,6 +4,12 @@
 @Metadata.ignorePropagatedAnnotations: true
 define view entity ZI_WORKORDERS
   as select from zdb_workorder
+  association to parent zi_maintenance as _maintenance
+  on $projection.Equipmentid = _maintenance.Equipmentid
+  and $projection.Requestid = _maintenance.Requestid
+  association [1..1] to ZI_EQUIPMEMENT as _equip
+  on $projection.Equipmentid = _equip.EquipId
+  
 {
   key workorderid      as Workorderid,
   key requestid        as Requestid,
@@ -22,5 +28,7 @@ define view entity ZI_WORKORDERS
 
       actualcost       as Actualcost,
       currency         as Currency,
-      supervisor       as Supervisor
+      supervisor       as Supervisor,
+      _maintenance,
+      _equip
 }
