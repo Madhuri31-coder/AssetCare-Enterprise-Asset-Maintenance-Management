@@ -4,7 +4,8 @@
 define root view entity ZI_EQUIPMEMENT
   as select from zdb_equipment1
   composition [0..*] of zi_maintenance as _maintenance
-
+association[1..*] to ZI_WORKORDERS as _work
+on $projection.EquipId = _work.Equipmentid
 association [0..1] to ZVH_STATUS as _Status
   on $projection.OperationalStatus = _Status.OperationalStatus
 
@@ -36,5 +37,6 @@ association [0..1] to ZVH_STATUS as _Status
       _Status.Description as stat_desc,
 
       //,
-      _maintenance // Make association public
+      _maintenance, // Make association public
+      _work
 }
