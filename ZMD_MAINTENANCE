@@ -8,16 +8,20 @@ annotate view ZP_MAINTENANCE with
 
   @UI.facet: [{ purpose: #STANDARD,
   id :'Maintenance',
-  qualifier: 'Maintenance',
-  type: #IDENTIFICATION_REFERENCE },
-  {
-    id: 'MaintenanceCreate',
-    purpose: #STANDARD,
-    type: #FIELDGROUP_REFERENCE,
-    targetQualifier: 'MaintenanceCreate',
-    label: 'Maintenance Details',
-    position: 10
-  }]
+  targetQualifier: 'Maintenance',
+  type: #IDENTIFICATION_REFERENCE ,
+  label: 'General',
+  position: 5}, {
+  purpose: #STANDARD,
+  type: #LINEITEM_REFERENCE,
+  targetElement: '_work',
+  targetQualifier: 'works',
+  label: 'Workorder Information',
+  id: 'Workorder',
+  position: 30
+
+  }
+  ]
   @UI.lineItem: [
    {
      position: 10,
@@ -39,9 +43,7 @@ annotate view ZP_MAINTENANCE with
     label: 'Request ID'
   }
   ]
-  @UI.fieldGroup: [
-    { label : 'Request Id',qualifier: 'MaintenanceCreate', position: 10 }
-  ]
+
   @UI.identification: [{ qualifier: 'Maintenance', label : 'Requestid',position:10, type: #STANDARD }]
   Requestid;
   @UI.lineItem:[
@@ -50,41 +52,31 @@ annotate view ZP_MAINTENANCE with
      qualifier: 'Maintenance',
      label: 'Requestdate'
    }]
-   @UI.fieldGroup: [
-   { label : 'Requestdate',qualifier: 'MaintenanceCreate', position: 20 }]
   Requestdate;
-  @UI.fieldGroup: [
-   { label : 'Reportedby',qualifier: 'MaintenanceCreate', position: 30 }]
+
   @UI.identification: [{qualifier: 'Maintenance', label : 'Reportedby',position: 30}]
   @UI.lineItem: [{ label : 'Reportedby' ,position:50,qualifier: 'Maintenance'}]
   Reportedby;
-  @UI.fieldGroup: [
-   { label : 'Problem title',qualifier: 'MaintenanceCreate', position: 40 }]
+
   @UI.identification: [{ qualifier: 'Maintenance',label : 'Problemtitle',position:40 }]
   @UI.lineItem: [{ label : 'Problemtitle',position: 60,qualifier: 'Maintenance'}]
   Problemtitle;
-  @UI.fieldGroup: [
-   { label : 'Problem desc',qualifier: 'MaintenanceCreate', position: 50 }]
   @UI.identification: [{qualifier: 'Maintenance', label : 'Problemdesc' ,position: 50}]
   @UI.lineItem: [{ label : 'Problemdesc' ,position: 70,qualifier: 'Maintenance'}]
   Problemdesc;
-  @UI.fieldGroup: [
-   { label : 'Priority',qualifier: 'MaintenanceCreate', position: 60 }]
+
   @UI.identification: [{ qualifier: 'Maintenance',label : 'Priority',position: 60 }]
   @UI.lineItem: [{ label : 'Priority' ,position: 80 ,qualifier: 'Maintenance'}]
   Priority;
-  @UI.fieldGroup: [
-   { label : 'Request status',qualifier: 'MaintenanceCreate', position: 70 }]
+
   @UI.identification: [{ qualifier: 'Maintenance',label : 'Requeststatus',position: 70}]
   @UI.lineItem: [{ label : 'Requeststatus' ,position:90,qualifier: 'Maintenance' }]
   Requeststatus;
-  @UI.fieldGroup: [
-    { label : 'Required date',qualifier: 'MaintenanceCreate', position: 80 }]
+
   @UI.identification: [{ qualifier: 'Maintenance',label : 'Requireddate' ,position:80}]
   @UI.lineItem: [{ label : 'Requireddate' ,position:100,qualifier: 'Maintenance'}]
   Requireddate;
-  @UI.fieldGroup: [
-   { label : 'Remarks',qualifier: 'MaintenanceCreate', position: 90 }]
+
   @UI.identification: [{ qualifier: 'Maintenance',label : 'Remarks',position:90 }]
   @UI.lineItem: [{ label : 'Remarks' ,position:110,qualifier: 'Maintenance'}]
   Remarks;
