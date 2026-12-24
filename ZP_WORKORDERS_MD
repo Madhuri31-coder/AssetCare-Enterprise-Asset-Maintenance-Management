@@ -1,0 +1,70 @@
+@Metadata.layer: #CORE
+@UI.headerInfo :{ typeName: 'Workorder',
+  typeNamePlural: 'Workorder',
+  title:       { type: #STANDARD, value: 'Workorderid' },
+  description: { type: #STANDARD, value: 'Workordertype' } }
+annotate view ZP_WORKORDERS with
+{
+  @UI.facet: [{ purpose: #STANDARD,
+    id :'Workorder',
+    targetQualifier: 'Work',
+    type: #IDENTIFICATION_REFERENCE } ]
+  @UI.fieldGroup: [{ label: 'Workorderid' ,qualifier: 'WorkorderCreate',position: 10 }]
+  @UI.identification:  [{ label: 'Workorderid' ,qualifier: 'Work',position: 10 }]
+  @UI.lineItem:  [{ label: 'Workorderid' ,qualifier: 'works',position: 10 }]
+  Workorderid;
+  @UI.fieldGroup: [{ label: 'Requestid',qualifier: 'WorkorderCreate' ,position: 20 }]
+
+
+  Requestid;
+
+  @UI.fieldGroup: [{ label: 'Equipmentid',qualifier: 'WorkorderCreate' ,position: 30 }]
+  Equipmentid;
+  @UI.lineItem:  [{ label: 'Workordertype' ,qualifier: 'works',position:20  }]
+  @UI.fieldGroup: [{ label: 'Workordertype' ,qualifier: 'WorkorderCreate',position: 40 }]
+  @UI.identification:  [{ label: 'Workorderid',qualifier: 'Work' ,position: 20 }]
+  Workordertype;
+
+  @UI.lineItem:  [{ label: 'Workorderdate' ,qualifier: 'works',position: 30 }]
+  @UI.fieldGroup: [{ label: 'Workorderdate',qualifier: 'WorkorderCreate' ,position: 50 }]
+  @UI.identification:  [{ label: 'Workorderid',qualifier: 'Work' ,position: 30 }]
+  Workorderdate;
+  @UI.lineItem:  [{ label: 'Plannedstartdate' ,qualifier: 'works',position:40  }]
+  @UI.fieldGroup: [{ label: 'Plannedstartdate',qualifier: 'WorkorderCreate' ,position: 60 }]
+  @UI.identification:  [{ label: 'Workorderid',qualifier: 'Work' ,position: 40 }]
+  Plannedstartdate;
+  @UI.lineItem:  [{ label: 'Plannedenddate' ,qualifier: 'works',position: 50 }]
+  @UI.fieldGroup: [{ label: 'Plannedenddate' ,qualifier: 'WorkorderCreate',position: 70 }]
+  @UI.identification:  [{ label: 'Workorderid',qualifier: 'Work' ,position: 50 }]
+  Plannedenddate;
+  @UI.lineItem:  [{ label: 'Actualstartdate' ,qualifier: 'works',position: 60 }]
+  @UI.fieldGroup: [{ label: 'Actualstartdate' ,qualifier: 'WorkorderCreate',position: 80 }]
+  @UI.identification:  [{ label: 'Workorderid',qualifier: 'Work' ,position: 60 }]
+  Actualstartdate;
+  @UI.lineItem:  [{ label: 'Actualenddate' ,qualifier: 'works',position: 70 }]
+  @UI.fieldGroup: [{ label: 'Actualenddate' ,qualifier: 'WorkorderCreate',position: 90 }]
+  @UI.identification:  [{ label: 'Workorderid' ,qualifier: 'Work',position: 70 }]
+  Actualenddate;
+  @UI.lineItem:  [{ label: 'Workorderstatus' ,qualifier: 'works',position: 80 }]
+  @UI.fieldGroup: [{ label: 'Workorderstatus' ,qualifier: 'WorkorderCreate',position: 100 }]
+  @UI.identification:  [{ label: 'Workorderid' ,qualifier: 'Work',position: 80 }]
+  Workorderstatus;
+  @UI.lineItem:  [{ label: 'Estimatedcost' ,qualifier: 'works',position: 90 }]
+  @UI.fieldGroup: [{ label: 'Estimatedcost' ,qualifier: 'WorkorderCreate',position: 110 }]
+  @UI.identification:  [{ label: 'Workorderid' ,qualifier: 'Work',position: 90 }]
+  Estimatedcost;
+  @UI.lineItem:  [{ label: 'Actualcost' ,qualifier: 'works',position: 100 }]
+  @UI.fieldGroup: [{ label: 'Actualcost',qualifier: 'WorkorderCreate' ,position: 120 }]
+  @UI.identification:  [{ label: 'Workorderid' ,qualifier: 'Work',position: 100 }]
+  Actualcost;
+  @UI.lineItem:  [{ label: 'Currency' ,qualifier: 'works',position: 110 }]
+  @UI.fieldGroup: [{ label: 'Currency' ,qualifier: 'WorkorderCreate',position: 130 }]
+  @UI.identification:  [{ label: 'Workorderid' ,qualifier: 'Work',position: 110 }]
+  Currency;
+  @UI.lineItem:  [{ label: 'Supervisor' ,qualifier: 'works',position: 120 }]
+  @UI.fieldGroup: [{ label: 'Supervisor' ,qualifier: 'WorkorderCreate',position: 140 }]
+  @UI.identification:  [{ label: 'Workorderid',qualifier: 'Work' ,position: 120 }]
+  Supervisor;
+
+
+}
