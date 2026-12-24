@@ -23,12 +23,15 @@ annotate view ZP_EQUIPMEMENT with
   position: 20
 
   },
+   
 
     {   purpose: #STANDARD,
   qualifier: 'Equipment',
   label: 'Equipment Information',
+  targetQualifier: 'Equipment',
   type: #IDENTIFICATION_REFERENCE,
-  id: 'Equipment' }
+  id: 'Equipment' ,
+  position: 30}
   ]
 
   @UI.lineItem: [{ label : ' Equipment Id' ,position: 10 }]
